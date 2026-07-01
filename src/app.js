@@ -1,23 +1,27 @@
 const express = require('express');
 const path = require('path');
-const usersRoute = require('./routes/users.routes');
-const bodyRoute = require('./routes/body.routes');
-
 const app = express();
+const swaggerUi = require('swagger-ui-express');
+const swaggerDocument = require('../swagger.json');
+const routeHandler = require('./middlewares/routeHandler.middleware');
+
+
+const notesRoute = require('./routes/notes.route');
+const errorHandler = require('./middlewares/error.middleware');
 
 app.use(express.text());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
+app.use('/notes', routeHandler,notesRoute);
 
-app.get('/', async (req, res) => {
-    res.json({ "name": "Sashank" });
+
+
+app.use('/api-docs',swaggerUi.serve,swaggerUi.setup(swaggerDocument,{explorer:true}));
+
+app.get("/swagger.json", (req, res) => {
+  res.json(swaggerDocument);
 });
-
-app.get('/hello', async (req, res) => {
-    res.status(200).sendFile(path.join(__dirname, '../public/hello.html'));
-});
-
-app.use('/users', usersRoute);
-app.use('/body', bodyRoute);
+// Global Error Handler
+app.use(errorHandler);
 
 module.exports = app;
